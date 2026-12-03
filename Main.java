@@ -134,6 +134,12 @@ public class Main {
                 }
             } else if (isDraw(board)) {
                 System.out.println("It's a draw!");
+                
+                if (isBo3) {
+                    printScore(playerScore, computerScore);
+                } else {
+                    break;
+                }
             }
         }
     }
