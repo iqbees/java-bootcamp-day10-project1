@@ -6,12 +6,8 @@ public class Main {
         Scanner in = new Scanner(System.in);
 
         char[][] board = new char[3][3];
-
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                board[i][j] = ' ';
-            }
-        }
+        
+        resetBoard(board);
 
         boolean playerTurn = true;
         int computerScore = 0;
@@ -141,11 +137,7 @@ public class Main {
                     }
 
                     // reset the state if it is a round win
-                    for (int i = 0; i < 3; i++) {
-                        for (int j = 0; j < 3; j++) {
-                            board[i][j] = ' ';
-                        }
-                    }
+                    resetBoard(board);
                     playerTurn = true;
                     System.out.println("Round " + round + " started");
 
@@ -207,5 +199,13 @@ public class Main {
         }
 
         return ' ';
+    }
+    
+    public static void resetBoard(char[][] board) {
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                board[i][j] = ' ';
+            }
+        }
     }
 }
