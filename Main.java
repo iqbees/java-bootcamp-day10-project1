@@ -25,6 +25,11 @@ public class Main {
             System.out.println("Please enter a number.");
             return;
         }
+        
+        if (gameMode != 1 && gameMode != 2) {
+            System.out.println("Game mode should be either 1 or 2.");
+            return;
+        }
 
         boolean isBo3 = gameMode == 2;
 
@@ -42,6 +47,7 @@ public class Main {
                         pos = in.nextInt();
                     } catch (InputMismatchException e) {
                         System.out.println("The position should be a number.");
+                        in.next();
                         continue;
                     }
 
@@ -134,7 +140,7 @@ public class Main {
                 }
             } else if (isDraw(board)) {
                 System.out.println("It's a draw!");
-                
+
                 if (isBo3) {
                     printScore(playerScore, computerScore);
                 } else {
