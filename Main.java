@@ -5,6 +5,16 @@ public class Main {
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
 
+        System.out.println("===========================");
+        System.out.println("      TIC TAC TOE GAME");
+        System.out.println("===========================");
+
+        System.out.println("Welcome to Tic Tac Toe!");
+        System.out.println("Challenge the computer and see how many games you can win.");
+        System.out.print("Press ENTER to start the game...");
+
+        in.nextLine();
+
         char[][] board = new char[3][3];
 
         resetBoard(board);
@@ -12,26 +22,9 @@ public class Main {
         boolean playerTurn = true;
         int computerScore = 0;
         int playerScore = 0;
+        int draws = 0;
 
         displayBoard(board);
-
-        int gameMode;
-        try {
-            System.out.println("Choose a game mode:");
-            System.out.println("1. Play one round");
-            System.out.println("2. Play 3 rounds");
-            gameMode = in.nextInt();
-        } catch (InputMismatchException e) {
-            System.out.println("Please enter a number.");
-            return;
-        }
-        
-        if (gameMode != 1 && gameMode != 2) {
-            System.out.println("Game mode should be either 1 or 2.");
-            return;
-        }
-
-        boolean isBo3 = gameMode == 2;
 
         while (true) {
             if (playerTurn) {
@@ -46,13 +39,13 @@ public class Main {
                     try {
                         pos = in.nextInt();
                     } catch (InputMismatchException e) {
-                        System.out.println("The position should be a number.");
+                        System.out.println("Please enter a number only");
                         in.next();
                         continue;
                     }
 
                     if (pos < 1 || pos > 9) {
-                        System.out.println("The position should be between 1-9.");
+                        System.out.println("Please choose a position between 1-9");
                         continue;
                     }
 
@@ -62,17 +55,17 @@ public class Main {
                     col = pos % 3;
 
                     if (board[row][col] != ' ') {
-                        System.out.println("This position is already occupied.");
+                        System.out.println("This position is already occupied");
                         continue;
                     }
 
+                    board[row][col] = 'O';
+                    displayBoard(board);
+
+                    playerTurn = false;
+
                     break;
                 }
-
-                board[row][col] = 'O';
-                displayBoard(board);
-
-                playerTurn = false;
             } else {
                 // computer turn
 
@@ -100,52 +93,43 @@ public class Main {
 
             // determine winner
             char winner = getWinner(board);
+            boolean roundFinished = false;
 
             // three possibilities either computer wins, player wins, or it is a draw
             if (winner == 'X') {
-                System.out.println("Computer won!");
-
-                if (isBo3) {
-                    computerScore++;
-
-                    printScore(playerScore, computerScore);
-
-                    if (computerScore == 2) {
-                        break;
-                    } else {
-                        resetBoard(board);
-                        playerTurn = true;
-                        displayBoard(board);
-                    }
-                } else {
-                    break;
-                }
+                System.out.println("===========================");
+                System.out.println("      COMPUTER WINS");
+                System.out.println("===========================");
+                computerScore++;
+                roundFinished = true;
             } else if (winner == 'O') {
-                System.out.println("You won!");
+                System.out.println("===========================");
+                System.out.println("      YOU WON");
+                System.out.println("===========================");
+                playerScore++;
+                roundFinished = true;
+            } else if (isBoardFull(board)) {
+                System.out.println("===========================");
+                System.out.println("      DRAW");
+                System.out.println("===========================");
+                draws++;
+                roundFinished = true;
+            }
 
-                if (isBo3) {
-                    playerScore++;
+            if (roundFinished) {
+                System.out.print("Do you want to play another round (yes/no)? ");
+                in.nextLine();
+                String ans = in.nextLine();
 
-                    printScore(playerScore, computerScore);
-
-                    if (playerScore == 2) {
-                        break;
-                    } else {
-                        resetBoard(board);
-                        playerTurn = true;
-                        displayBoard(board);
-                    }
-                } else {
+                if (ans.equalsIgnoreCase("no")) {
+                    showResults(playerScore, computerScore, draws);
                     break;
                 }
-            } else if (isDraw(board)) {
-                System.out.println("It's a draw!");
 
-                if (isBo3) {
-                    printScore(playerScore, computerScore);
-                } else {
-                    break;
-                }
+                // reset state for new round
+                resetBoard(board);
+                playerTurn = true;
+                displayBoard(board);
             }
         }
     }
@@ -153,36 +137,38 @@ public class Main {
     public static void displayBoard(char[][] board) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                if (j == 1) {
-                    System.out.print(" | " + board[i][j] + " | ");
+                if (board[i][j] != 'X' && board[i][j] != 'O') {
+                    System.out.print(i * 3 + j + 1);
                 } else {
                     System.out.print(board[i][j]);
                 }
+
+                if (j < 2) {
+                    System.out.print(" | ");
+                }
             }
-            System.out.println();
+            System.out.println("\n─────────");
         }
     }
 
     public static char getWinner(char[][] board) {
         // check rows and columns
         for (int i = 0; i < 3; i++) {
-            // check columns
             if (board[0][i] != ' ' && board[0][i] == board[1][i] && board[1][i] == board[2][i]) {
                 return board[0][i];
             }
 
-            // check rows
             if (board[i][0] != ' ' && board[i][0] == board[i][1] && board[i][1] == board[i][2]) {
                 return board[i][0];
             }
         }
 
-        // check diagonal
+        // check first diagonal
         if (board[0][0] != ' ' && board[0][0] == board[1][1] && board[1][1] == board[2][2]) {
             return board[0][0];
         }
 
-        // check cross diagonal
+        // check second diagonal
         if (board[0][2] != ' ' && board[0][2] == board[1][1] && board[1][1] == board[2][0]) {
             return board[0][2];
         }
@@ -190,7 +176,7 @@ public class Main {
         return ' ';
     }
 
-    public static boolean isDraw(char[][] board) {
+    public static boolean isBoardFull(char[][] board) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 if (board[i][j] == ' ') {
@@ -209,10 +195,15 @@ public class Main {
         }
     }
 
-    public static void printScore(int playerScore, int computerScore) {
-        System.out.println("=============");
-        System.out.println("Your Score: " + playerScore);
-        System.out.println("Computer Score: " + computerScore);
-        System.out.println("=============");
+    public static void showResults(int playerScore, int computerScore, int draws) {
+        System.out.println("===========================");
+        System.out.println("      FINAL RESULTS");
+        System.out.println("===========================");
+
+        System.out.println("Computer wins : " + computerScore);
+        System.out.println("Your wins : " + playerScore);
+        System.out.println("Draws : " + draws);
+
+        System.out.println("GGs!");
     }
 }
